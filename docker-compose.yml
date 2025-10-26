@@ -1,0 +1,43 @@
+services:
+  banking-mariadb:
+    image: mariadb:10.11
+    container_name: banking-mariadb
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: banking
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - banking-mariadb-data:/var/lib/mysql
+
+  user-banking-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.userbanking
+    container_name: user-banking-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      banking-mariadb:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+  api-rest-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.apirest
+    container_name: api-rest-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - user-banking-service
+      - banking-mariadb
+
+volumes:
+  banking-mariadb-data:

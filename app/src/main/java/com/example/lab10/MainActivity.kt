@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Lab10Theme {
                 val navController = rememberNavController()
-                ProductosApp(navController)
+                PlantasApp(navController)
             }
         }
     }

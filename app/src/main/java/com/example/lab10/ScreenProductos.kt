@@ -1,86 +1,43 @@
 package com.example.lab10
 
-import android.util.Log
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHost
-import androidx.navigation.NavHostController
-import com.example.lab10.data.ProductoApiService
-import com.example.lab10.data.ProductoModel
-import kotlinx.coroutines.delay
-
-import androidx.compose.foundation.layout.Box
-
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-
-import androidx.compose.runtime.getValue
-
-import androidx.compose.ui.graphics.Color
-
-import androidx.compose.ui.unit.dp
-
 import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.*
 import androidx.navigation.navArgument
-
+import com.example.lab10.data.PlantaApiService
+import com.example.lab10.data.PlantaModel
+import kotlinx.coroutines.delay
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
-
-
+// -----------------------------------------------------------------------------
+// LISTADO DE PLANTAS
+// -----------------------------------------------------------------------------
 @Composable
-fun ContenidoProductosListado(navController: NavHostController, servicio: ProductoApiService) {
-    var listaProductos: SnapshotStateList<ProductoModel> = remember { mutableStateListOf() }
+fun ContenidoPlantasListado(navController: NavHostController, servicio: PlantaApiService) {
+    var listaPlantas: SnapshotStateList<PlantaModel> = remember { mutableStateListOf() }
 
     LaunchedEffect(Unit) {
-        val listado = servicio.selectProducto()
-        listado.forEach { listaProductos.add(it) }
+        val listado = servicio.selectPlantas()
+        listado.forEach { listaPlantas.add(it) }
     }
 
     LazyColumn {
@@ -89,117 +46,71 @@ fun ContenidoProductosListado(navController: NavHostController, servicio: Produc
                 modifier = Modifier.fillParentMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "ID",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(0.1f)
-                )
-                Text(
-                    text = "NOMBRE",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(0.5f)
-                )
-                Text(
-                    text = "PRECIO",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(0.2f)
-                )
-                Text(
-                    text = "ACCION",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(0.2f)
-                )
+                Text("Nombre", fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(0.3f))
+                Text("Tipo", fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(0.2f))
+                Text("Familia", fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(0.2f))
+                Text("Acción", fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(0.3f))
             }
         }
 
-        items(listaProductos) { item ->
+        items(listaPlantas) { item ->
             Row(
                 modifier = Modifier
-                    .padding(start = 8.dp)
+                    .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
                     .fillParentMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "${item.id}",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(0.1f)
-                )
-                Text(
-                    text = item.nombre,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(0.5f)
-                )
-                Text(
-                    text = "${item.precio}",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(0.2f)
-                )
-                IconButton(
-                    onClick = {
-                        navController.navigate("productoVer/${item.id}")
-                        Log.e("PRODUCTO-VER", "ID = ${item.id}")
-                    },
-                    modifier = Modifier.weight(0.1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Edit,
-                        contentDescription = "Ver",
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
-                }
-                IconButton(
-                    onClick = {
-                        navController.navigate("productoDel/${item.id}")
-                        Log.e("PRODUCTO-DEL", "ID = ${item.id}")
-                    },
-                    modifier = Modifier.weight(0.1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Delete,
-                        contentDescription = "Eliminar",
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
+                Text(item.nombreCientifico, modifier = Modifier.weight(0.3f))
+                Text(item.tipo, modifier = Modifier.weight(0.2f))
+                Text(item.familia, modifier = Modifier.weight(0.2f))
+                Row(modifier = Modifier.weight(0.3f)) {
+                    IconButton(onClick = {
+                        navController.navigate("plantaVer/${item.id}")
+                    }) {
+                        Icon(Icons.Outlined.Edit, contentDescription = "Editar")
+                    }
+                    IconButton(onClick = {
+                        navController.navigate("plantaDel/${item.id}")
+                    }) {
+                        Icon(Icons.Outlined.Delete, contentDescription = "Eliminar")
+                    }
                 }
             }
         }
     }
 }
 
-
+// -----------------------------------------------------------------------------
+// FORMULARIO NUEVO / EDITAR PLANTA
+// -----------------------------------------------------------------------------
 @Composable
-fun ContenidoProductoEditar(navController: NavHostController, servicio: ProductoApiService, pid: Int = 0) {
-    var id by remember { mutableStateOf<Int>(pid) }
-    var nombre by remember { mutableStateOf<String?>("") }
-    var precio by remember { mutableStateOf<String?>("") }
-    var stock by remember { mutableStateOf<String?>("") }
-    var fecha by remember { mutableStateOf<String?>("") }
-    var categoria by remember { mutableStateOf<String?>("") }
+fun ContenidoPlantaEditar(
+    navController: NavHostController,
+    servicio: PlantaApiService,
+    idPlanta: Int? = null
+) {
+    var id by remember { mutableIntStateOf(0) }
+    var nombreCientifico by remember { mutableStateOf("") }
+    var nombre by remember { mutableStateOf("") }
+    var descripcion by remember { mutableStateOf("") }
+    var tipo by remember { mutableStateOf("") }
+    var familia by remember { mutableStateOf("") }
     var grabar by remember { mutableStateOf(false) }
 
-    if (id != 0) {
-        LaunchedEffect(Unit) {
-            val objProducto = servicio.selectProducto(id.toString())
-            delay(100)
-            nombre = objProducto.body()?.nombre
-            precio = objProducto.body()?.precio.toString()
-            stock = objProducto.body()?.stock.toString()
-            fecha = objProducto.body()?.fecha
-            categoria = objProducto.body()?.categoria
-        }
+
+    LaunchedEffect(Unit) {
+        val objPlanta = servicio.selectPlantas(idPlanta.toString())
+        delay(100)
+        id = (objPlanta.body()?.id ?: "") as Int
+        nombreCientifico = objPlanta.body()?.nombreCientifico ?: ""
+        nombre = objPlanta.body()?.nombre ?: ""
+        descripcion = objPlanta.body()?.descripcion ?: ""
+        tipo = objPlanta.body()?.tipo ?: ""
+        familia = objPlanta.body()?.familia ?: ""
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         TextField(
             value = id.toString(),
             onValueChange = { },
@@ -207,165 +118,127 @@ fun ContenidoProductoEditar(navController: NavHostController, servicio: Producto
             readOnly = true,
             singleLine = true
         )
-        TextField(
-            value = nombre!!,
-            onValueChange = { nombre = it },
-            label = { Text("Nombre:") },
-            singleLine = true
-        )
-        TextField(
-            value = precio!!,
-            onValueChange = { precio = it },
-            label = { Text("Precio:") },
-            singleLine = true
-        )
-        TextField(
-            value = stock!!,
-            onValueChange = { stock = it },
-            label = { Text("Stock:") },
-            singleLine = true
-        )
-        TextField(
-            value = fecha!!,
-            onValueChange = { fecha = it },
-            label = { Text("Fecha Publicacion:") },
-            singleLine = true
-        )
-        TextField(
-            value = categoria!!,
-            onValueChange = { categoria = it },
-            label = { Text("Categoria:") },
-            singleLine = true
-        )
-        Button(
-            onClick = {
-                grabar = true
-            }
-        ) {
-            Text("Grabar", fontSize = 16.sp)
+        TextField(value = nombreCientifico, onValueChange = { nombreCientifico = it }, label = { Text("Nombre científico") })
+        TextField(value = nombre, onValueChange = { nombre = it }, label = { Text("Nombre común") })
+        TextField(value = descripcion, onValueChange = { descripcion = it }, label = { Text("Descripción") })
+        TextField(value = tipo, onValueChange = { tipo = it }, label = { Text("Tipo") })
+        TextField(value = familia, onValueChange = { familia = it }, label = { Text("Familia") })
+        Button(onClick = { grabar = true }, modifier = Modifier.padding(top = 10.dp)) {
+            Text("Guardar", fontSize = 16.sp)
         }
     }
 
     if (grabar) {
-        val objProducto = ProductoModel(
-            id,
-            nombre!!,
-            precio!!.toFloat(),
-            stock!!.toInt(),
-            fecha!!,
-            categoria!!
+        val planta = PlantaModel(
+            nombreCientifico = nombreCientifico,
+            nombre = nombre,
+            descripcion = descripcion,
+            tipo = tipo,
+            familia = familia,
+            id = id
         )
+
         LaunchedEffect(Unit) {
-            if (id == 0)
-                servicio.insertProducto(objProducto)
+            if (idPlanta == 0)
+                servicio.insertPlantas(planta)
             else
-                servicio.updateProducto(id.toString(), objProducto)
+                servicio.updatePlantas(idPlanta.toString(), planta)
         }
         grabar = false
-        navController.navigate("productos")
+        navController.navigate("plantas")
     }
 }
 
-
+// -----------------------------------------------------------------------------
+// CONFIRMAR ELIMINACIÓN
+// -----------------------------------------------------------------------------
 @Composable
-fun ContenidoProductoEliminar(navController: NavHostController, servicio: ProductoApiService, id: Int) {
+fun ContenidoPlantaEliminar(navController: NavHostController, servicio: PlantaApiService, nombreCientifico: Int) {
     var showDialog by remember { mutableStateOf(true) }
     var borrar by remember { mutableStateOf(false) }
 
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text(text = "Confirmar Eliminacion") },
-            text = { Text("¿Esta seguro de eliminar el Producto?") },
+            title = { Text("Confirmar eliminación") },
+            text = { Text("¿Está seguro de eliminar esta planta?") },
             confirmButton = {
-                Button(
-                    onClick = {
-                        showDialog = false
-                        borrar = true
-                    }
-                ) {
+                Button(onClick = {
+                    showDialog = false
+                    borrar = true
+                }) {
                     Text("Aceptar")
                 }
             },
             dismissButton = {
                 Button(onClick = {
                     showDialog = false
-                    navController.navigate("productos")
-                }) {
-                    Text("Cancelar")
-                }
+                    navController.navigate("plantas")
+                }) { Text("Cancelar") }
             }
         )
     }
 
     if (borrar) {
         LaunchedEffect(Unit) {
-            servicio.deleteProducto(id.toString())
+            servicio.deletePlantas(nombreCientifico.toString())
             borrar = false
-            navController.navigate("productos")
+            navController.navigate("plantas")
         }
     }
 }
 
-
-
-
+// -----------------------------------------------------------------------------
+// ESTRUCTURA PRINCIPAL DE LA APP
+// -----------------------------------------------------------------------------
 @Composable
-fun ProductosApp(navController: NavHostController) {
-    val urlBase = "http://10.0.2.2:8000/" // o tu IP si usarás un dispositivo externo
+fun PlantasApp(navController: NavHostController) {
+    val urlBase = "http://10.0.2.2:8000/"
     val retrofit = Retrofit.Builder().baseUrl(urlBase)
-        .addConverterFactory(GsonConverterFactory.create()).build()
-    val servicio = retrofit.create(ProductoApiService::class.java)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+    val servicio = retrofit.create(PlantaApiService::class.java)
 
     Scaffold(
         modifier = Modifier.padding(top = 40.dp),
-        topBar = { BarraSuperiorProducto() },
-        bottomBar = { BarraInferiorProducto(navController) },
-        floatingActionButton = { BotonFABProducto(navController, servicio) },
-        content = { paddingValues -> ContenidoProducto(paddingValues, navController, servicio) }
+        topBar = { BarraSuperiorPlantas() },
+        bottomBar = { BarraInferiorPlantas(navController) },
+        floatingActionButton = { BotonFABPlanta(navController) },
+        content = { pv -> ContenidoPlanta(pv, navController, servicio) }
     )
 }
 
+// -----------------------------------------------------------------------------
+// BOTÓN FLOTANTE
+// -----------------------------------------------------------------------------
 @Composable
-fun BotonFABProducto(navController: NavHostController, servicio: ProductoApiService) {
+fun BotonFABPlanta(navController: NavHostController) {
     val cbeState by navController.currentBackStackEntryAsState()
     val rutaActual = cbeState?.destination?.route
-    if (rutaActual == "productos") {
+    if (rutaActual == "plantas") {
         FloatingActionButton(
-            containerColor = Color.Magenta,
+            containerColor = Color(0xFF4CAF50),
             contentColor = Color.White,
-            onClick = { navController.navigate("productoNuevo") }
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Add,
-                contentDescription = "Add"
-            )
-        }
+            onClick = { navController.navigate("plantaNueva") }
+        ) { Icon(Icons.Filled.Add, contentDescription = "Añadir planta") }
     }
 }
 
+// -----------------------------------------------------------------------------
+// BARRA SUPERIOR / INFERIOR
+// -----------------------------------------------------------------------------
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BarraSuperiorProducto() {
+fun BarraSuperiorPlantas() {
     CenterAlignedTopAppBar(
-        title = {
-            Text(
-                text = "PRODUCTOS APP",
-                color = Color.White,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primary
-        )
+        title = { Text("APP DE PLANTAS", color = Color.White, fontWeight = FontWeight.Bold) },
+        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color(0xFF388E3C))
     )
 }
 
 @Composable
-fun BarraInferiorProducto(navController: NavHostController) {
-    NavigationBar(
-        containerColor = Color.LightGray
-    ) {
+fun BarraInferiorPlantas(navController: NavHostController) {
+    NavigationBar(containerColor = Color.LightGray) {
         NavigationBarItem(
             icon = { Icon(Icons.Outlined.Home, contentDescription = "Inicio") },
             label = { Text("Inicio") },
@@ -373,50 +246,33 @@ fun BarraInferiorProducto(navController: NavHostController) {
             onClick = { navController.navigate("inicio") }
         )
         NavigationBarItem(
-            icon = { Icon(Icons.Outlined.Favorite, contentDescription = "Productos") },
-            label = { Text("Productos") },
-            selected = navController.currentDestination?.route == "productos",
-            onClick = { navController.navigate("productos") }
+            icon = { Icon(Icons.Outlined.Favorite, contentDescription = "Plantas") },
+            label = { Text("Plantas") },
+            selected = navController.currentDestination?.route == "plantas",
+            onClick = { navController.navigate("plantas") }
         )
     }
 }
 
+// -----------------------------------------------------------------------------
+// NAVEGACIÓN PRINCIPAL
+// -----------------------------------------------------------------------------
 @Composable
-fun ContenidoProducto(
+fun ContenidoPlanta(
     pv: PaddingValues,
     navController: NavHostController,
-    servicio: ProductoApiService
+    servicio: PlantaApiService
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(pv)
-    ) {
-        NavHost(
-            navController = navController,
-            startDestination = "productos" // Ruta de inicio
-        ) {
-
-            composable("productos") { ContenidoProductosListado(navController, servicio) }
-            composable("productoNuevo") {
-                ContenidoProductoEditar(navController, servicio, 0)
+    Box(modifier = Modifier.fillMaxSize().padding(pv)) {
+        NavHost(navController = navController, startDestination = "plantas") {
+            composable("plantas") { ContenidoPlantasListado(navController, servicio) }
+            composable("plantaNueva") { ContenidoPlantaEditar(navController, servicio, null) }
+            composable("plantaVer/{nombre}", arguments = listOf(navArgument("nombre") { type = NavType.IntType })) {
+                ContenidoPlantaEditar(navController, servicio, it.arguments!!.getInt("nombre"))
             }
-            composable("productoVer/{id}", arguments = listOf(
-                navArgument("id") { type = NavType.IntType })
-            ) {
-                ContenidoProductoEditar(navController, servicio, it.arguments!!.getInt("id"))
-            }
-            composable("productoDel/{id}", arguments = listOf(
-                navArgument("id") { type = NavType.IntType })
-            ) {
-                ContenidoProductoEliminar(navController, servicio, it.arguments!!.getInt("id"))
+            composable("plantaDel/{nombre}", arguments = listOf(navArgument("nombre") { type = NavType.IntType })) {
+                ContenidoPlantaEliminar(navController, servicio, it.arguments!!.getInt("nombre")!!)
             }
         }
     }
 }
-
-
-
-
-
-

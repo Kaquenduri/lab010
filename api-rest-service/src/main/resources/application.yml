@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-rest-service
+  security:
+    user:
+      name: admin
+      password: admin
+
+user-banking:
+  url: http://user-banking-service:8081
